@@ -113,8 +113,8 @@ class Gateway
             
             $data = json_decode($response->getBody()->getContents(), true);
 
-            if ($data === null) {
-                throw new \Exception('Invalid response from payment gateway');
+            if (!is_array($data)) {
+                throw new Exception('Invalid response from payment gateway');
             }
 
             return $data;
