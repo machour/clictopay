@@ -271,4 +271,24 @@ class GatewayTest extends TestCase
             'returnUrl' => 'https://example.com/finish.html',
         ])))->toThrow(Exception::class, 'Erreur lors de la communication avec le serveur de paiement ClicToPay');
     }
+
+    public function test_non_json_response_throws_package_exception(): void
+    {
+        $this->mockHandler->append(new GuzzleResponse(200, [], '<html>Service Unavailable</html>'));
+
+        expect(fn () => $this->gateway->register(Register::from([
+            'orderNumber' => '87654321',
+            'amount' => 100,
+            'returnUrl' => 'https://example.com/finish.html',
+        ])))->toThrow(Exception::class, 'Invalid response from payment gateway');
+    }
+
+    public function test_non_object_json_response_throws_package_exception(): void
+    {
+        $this->mockHandler->append(new GuzzleResponse(200, [], '"OK"'));
+
+        expect(fn () => $this->gateway->status(Status::from([
+            'orderId' => '70906e55-7114-41d6-8332-4609dc6590f4',
+        ])))->toThrow(Exception::class, 'Invalid response from payment gateway');
+    }
 }
